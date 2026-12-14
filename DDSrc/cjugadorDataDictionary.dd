@@ -1,11 +1,12 @@
-﻿Use DataDict.pkg
+﻿// cjugadorDataDictionary.dd
+Use DataDict.pkg
 
 Open jugador
-Open jugadorposicion
 Open equipo
+Open jugadorposicion
 
 Class cjugadorDataDictionary is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to jugador.File_Number
@@ -18,6 +19,13 @@ Class cjugadorDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+
+        // Clave primaria
+        Set Key_Field_State Field jugador.ID to True
+
+        // Campos requeridos (NOT NULL)
+        Set Field_Option Field jugador.Nombre DD_REQUIRED to True
+        Set Field_Option Field jugador.Apellido DD_REQUIRED to True
 
     End_Procedure
 

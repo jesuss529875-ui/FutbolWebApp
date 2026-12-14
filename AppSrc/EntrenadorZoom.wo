@@ -7,6 +7,7 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebCombo.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -25,15 +26,15 @@ Object oEntrenadorZoom is a cWebView
     End_Object 
 
     Object oequipo_DD is a cequipoDataDictionary
-        Set DDO_Server To oliga_DD
+        Set DDO_Server to oliga_DD
     End_Object 
 
     Object oentrenador_DD is a centrenadorDataDictionary
-        Set DDO_Server To oequipo_DD
+        Set DDO_Server to oequipo_DD
     End_Object 
 
-    Set Main_DD To oentrenador_DD
-    Set Server  To oentrenador_DD
+    Set Main_DD to oentrenador_DD
+    Set Server  to oentrenador_DD
 
 
     Object oWebMainPanel is a cWebPanel
@@ -64,12 +65,88 @@ Object oEntrenadorZoom is a cWebView
             Set psLabel to "Apellido"
         End_Object 
 
-        Object oentrenadorNacionalidad is a cWebForm
+        Object oentrenadorNacionalidad is a cWebCombo
             Entry_Item entrenador.Nacionalidad
             Set piColumnSpan to 8
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nacionalidad"
+
+            Procedure OnFill
+                String sNac sActual
+                String[] saNacs
+                Boolean bYaExiste
+                Integer iIdx iCount hoDD
+                RowID riActual
+
+                Forward Send OnFill
+
+                Get Server to hoDD
+                Move (Trim(entrenador.Nacionalidad)) to sActual
+
+                If (hoDD <> 0) Begin
+                    Get CurrentRowId of hoDD to riActual
+                End
+
+                Move 0 to iCount
+
+                // Asegura que el valor actual del registro esté disponible
+                If (sActual <> "") Begin
+                    Move sActual to saNacs[iCount]
+                    Increment iCount
+                    Send AddComboItem sActual sActual
+                End
+
+                // Nacionalidades existentes en entrenadores
+                Clear entrenador
+                Find ge entrenador by Index.1
+                While (Found)
+                    Move (Trim(entrenador.Nacionalidad)) to sNac
+                    If (sNac <> "") Begin
+                        Move False to bYaExiste
+                        For iIdx from 0 to (iCount - 1)
+                            If (saNacs[iIdx] = sNac) Begin
+                                Move True to bYaExiste
+                            End
+                        Loop
+                        If (not(bYaExiste)) Begin
+                            Move sNac to saNacs[iCount]
+                            Increment iCount
+                            Send AddComboItem sNac sNac
+                        End
+                    End
+                    Find gt entrenador by Index.1
+                Loop
+
+                // Nacionalidades existentes en jugadores
+                Clear jugador
+                Find ge jugador by Index.1
+                While (Found)
+                    Move (Trim(jugador.Nacionalidad)) to sNac
+                    If (sNac <> "") Begin
+                        Move False to bYaExiste
+                        For iIdx from 0 to (iCount - 1)
+                            If (saNacs[iIdx] = sNac) Begin
+                                Move True to bYaExiste
+                            End
+                        Loop
+                        If (not(bYaExiste)) Begin
+                            Move sNac to saNacs[iCount]
+                            Increment iCount
+                            Send AddComboItem sNac sNac
+                        End
+                    End
+                    Find gt jugador by Index.1
+                Loop
+
+                // Restaura el registro activo del DDO de entrenador
+                If ((hoDD <> 0) and (not(IsNullRowId(riActual)))) Begin
+                    Send FindByRowId of hoDD entrenador.File_Number riActual
+                End
+                Else Begin
+                    Clear entrenador
+                End
+            End_Procedure
         End_Object 
 
         Object oequipoID is a cWebForm
@@ -111,6 +188,23 @@ Object oEntrenadorZoom is a cWebView
 
         End_Object 
 
+        Object oDespedirBtn is a cWebMenuItem
+            Set psCaption to "Despedir"
+            Set peActionDisplay to adMenu
+
+            Procedure OnClick
+                Handle hoDD
+
+                Get Server to hoDD
+                If (hoDD <> 0) Begin
+                    Set Field_Changed_Value of hoDD Field entrenador.EquipoID to 0
+                    Send Request_Save
+                    Send RefreshRecord
+                    Send SetActionButtons
+                End
+            End_Procedure
+        End_Object
+
         Object oDeleteBtn is a cWebMenuItem
             Set psCSSClass to "WebDeleteMenuItem"
             Set psCaption to "Delete"
@@ -147,6 +241,7 @@ Object oEntrenadorZoom is a cWebView
         WebSet pbRender of oSaveBtn to False
         WebSet pbRender of oCancelChangesBtn to False
         WebSet pbRender of oDeleteBtn to False
+        WebSet pbRender of oDespedirBtn to False
 
         If (NavigateData.bReadOnly) Begin
             WebSet pbRender of oEditBtn to True
@@ -155,6 +250,7 @@ Object oEntrenadorZoom is a cWebView
             WebSet pbRender of oSaveBtn to True
             WebSet pbRender of oCancelChangesBtn to True
             WebSet pbRender of oDeleteBtn to bHasRecord
+            WebSet pbRender of oDespedirBtn to bHasRecord
         End
     End_Procedure
 
@@ -190,4 +286,4 @@ Object oEntrenadorZoom is a cWebView
 
     End_Procedure
 
-End_Object 
+End_Object

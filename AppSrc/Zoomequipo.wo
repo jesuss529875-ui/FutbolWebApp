@@ -10,6 +10,7 @@ Use cWebForm.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
+Use Liga.wo
 
 Object oZoomequipo is a cWebView
     Set piColumnCount to 12
@@ -24,11 +25,11 @@ Object oZoomequipo is a cWebView
     End_Object 
 
     Object oequipo_DD is a cequipoDataDictionary
-        Set DDO_Server To oliga_DD
+        Set DDO_Server to oliga_DD
     End_Object 
 
-    Set Main_DD To oequipo_DD
-    Set Server  To oequipo_DD
+    Set Main_DD to oequipo_DD
+    Set Server  to oequipo_DD
 
 
     Object oWebMainPanel is a cWebPanel
@@ -43,13 +44,14 @@ Object oZoomequipo is a cWebView
             Set psLabel to "ID"
         End_Object 
 
-        Object oequipoNombre is a cWebForm
+      Object oequipoNombre is a cWebForm
             Entry_Item equipo.Nombre
             Set piColumnSpan to 12
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nombre"
-        End_Object 
+            Set pbReadOnly to True
+        End_Object
 
         Object oligaID is a cWebForm
             Entry_Item liga.ID
@@ -59,8 +61,7 @@ Object oZoomequipo is a cWebView
             Set psLabel to "LigaID"
             Set pbPromptButton to True
 
-// ToDo: Fill in the from-child parent Select view object name for navigate forward
-//            WebRegisterPath ntNavigateForward oSelectView
+            WebRegisterPath ntNavigateForward oLiga
 
             Procedure OnPrompt
                 Send NavigatePath
@@ -169,4 +170,4 @@ Object oZoomequipo is a cWebView
 
     End_Procedure
 
-End_Object 
+End_Object
