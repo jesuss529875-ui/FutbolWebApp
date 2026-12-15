@@ -100,6 +100,9 @@ Object oZoomposicion is a cWebView
         Get GetNavigateData to NavigateData
         Get HasRecord of hoDD to bHasRecord
 
+        // Nombre/Apellido protegidos: solo editables al crear un registro nuevo
+        WebSet pbReadOnly of oposicionNombre to bHasRecord
+
         // let's hide all buttons and then Show the ones we want
         WebSet pbRender of oEditBtn to False
         WebSet pbRender of oSaveBtn to False

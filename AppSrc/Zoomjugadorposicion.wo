@@ -66,8 +66,7 @@ Object oZoomjugadorposicion is a cWebView
             Set psLabel to "JugadorID"
             Set pbPromptButton to True
 
-// ToDo: Fill in the from-child parent Select view object name for navigate forward
-//            WebRegisterPath ntNavigateForward oSelectView
+            WebRegisterPath ntNavigateForward oJugador
 
             Procedure OnPrompt
                 Send NavigatePath
@@ -82,8 +81,7 @@ Object oZoomjugadorposicion is a cWebView
             Set psLabel to "PosicionID"
             Set pbPromptButton to True
 
-// ToDo: Fill in the from-child parent Select view object name for navigate forward
-//            WebRegisterPath ntNavigateForward oSelectView
+            WebRegisterPath ntNavigateForward oPosicion
 
             Procedure OnPrompt
                 Send NavigatePath

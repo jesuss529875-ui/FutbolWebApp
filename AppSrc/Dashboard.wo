@@ -11,15 +11,6 @@ Use cWebLabel.pkg
 Use cWebList.pkg
 Use cWebColumn.pkg
 
-// TODO: Verifica que estos archivos .wo no generen referencias circulares
-// (si ya están incluidos en WebApp.src antes que Dashboard.wo, puedes omitir los duplicados)
-Use Liga.wo
-Use Equipo.wo
-Use Entrenador.wo
-Use Jugador.wo
-Use Posicion.wo
-Use Jugadorposicion.wo
-
 Object oDashboard is a cWebView
 
     Set piMaxWidth to 1024
@@ -77,7 +68,6 @@ Object oDashboard is a cWebView
                 Set psCSSClass to "Tile Dark"
                 Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div Class="Tile_Title">Equipos</div><div Class="Tile_Subtitle">Gestión de Equipos</div></div>'
                 
-                // TODO: Confirma el nombre exacto del Object dentro de Equipo.wo
                 WebRegisterPath ntNavigateForward oEquipo
                 
                 Procedure OnClick String sId String sParam
@@ -93,7 +83,6 @@ Object oDashboard is a cWebView
                 Set psCSSClass to "Tile DarkAlternate"
                 Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div Class="Tile_Title">Entrenadores</div><div Class="Tile_Subtitle">Gestión de Entrenadores</div></div>'
                 
-                // TODO: Confirma el nombre exacto del Object dentro de Entrenador.wo
                 WebRegisterPath ntNavigateForward oEntrenador
                 
                 Procedure OnClick String sId String sParam
@@ -108,7 +97,6 @@ Object oDashboard is a cWebView
                 Set psCSSClass to "Tile Light"
                 Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div Class="Tile_Title">Jugadores</div><div Class="Tile_Subtitle">Gestión de Jugadores</div></div>'
                 
-                // TODO: Confirma el nombre exacto del Object dentro de Jugador.wo
                 WebRegisterPath ntNavigateForward oJugador
                 
                 Procedure OnClick String sId String sParam
@@ -124,7 +112,6 @@ Object oDashboard is a cWebView
                 Set psCSSClass to "Tile LightAlternate"
                 Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div Class="Tile_Title">Posiciones</div><div Class="Tile_Subtitle">Gestión de Posiciones</div></div>'
                 
-                // TODO: Confirma el nombre exacto del Object dentro de Posicion.wo
                 WebRegisterPath ntNavigateForward oPosicion
                 
                 Procedure OnClick String sId String sParam
@@ -139,7 +126,6 @@ Object oDashboard is a cWebView
                 Set psCSSClass to "Tile Dark"
                 Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div Class="Tile_Title">Jugador Posición</div><div Class="Tile_Subtitle">Asignaciones</div></div>'
                 
-                // TODO: Confirma el nombre exacto del Object dentro de Jugadorposicion.wo
                 WebRegisterPath ntNavigateForward oJugadorposicion
                 
                 Procedure OnClick String sId String sParam

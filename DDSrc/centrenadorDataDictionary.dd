@@ -1,29 +1,71 @@
-﻿// centrenadorDataDictionary.dd
-Use DataDict.pkg
+﻿Use DataDict.pkg
 
 Open entrenador
 Open equipo
 
 Class centrenadorDataDictionary is a DataDictionary
-
+    
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to entrenador.File_Number
 
         Set Add_Server_File to equipo.File_Number
 
+        // --- Clave primaria: protegida ---
+        Set Key_Field_State Field entrenador.ID to True
+        Set Field_Option Field entrenador.ID DD_DISPLAYONLY to True
+
+        // --- Requeridos ---
+        // VERIFICAR contra MySQL (SHOW COLUMNS FROM entrenador): el repo no contiene el DDL.
+        // Evidencia en entrenador.int: Apellido participa en el indice uqEntrenadorApellidoID.
+        Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
+        // entrenador.EquipoID NO se marca requerido: 'Despedir' lo deja sin equipo.
+
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
-        // Clave primaria
-        Set Key_Field_State Field entrenador.ID to True
+    End_Procedure
 
-        // Campos requeridos (NOT NULL)
-        Set Field_Option Field entrenador.Nombre DD_REQUIRED to True
-        Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
+    // Nombre y Apellido no se pueden modificar en un registro ya existente
+    // (si se pueden informar al crear uno nuevo).
+    Function Validate_Save Returns Integer
+        Integer iRetval
+        Boolean bHas bNomChg bApeChg
 
+        Forward Get Validate_Save to iRetval
+        If (iRetval <> 0) Function_Return iRetval
+
+        Get HasRecord to bHas
+        If (bHas) Begin
+            Get Field_Changed_State Field entrenador.Nombre to bNomChg
+            Get Field_Changed_State Field entrenador.Apellido to bApeChg
+            If (bNomChg or bApeChg) Begin
+                Error DFERR_OPERATOR "El nombre y el apellido del entrenador no se pueden modificar."
+                Function_Return 1
+            End
+        End
+        Function_Return 0
+    End_Function
+
+    // Deja al entrenador sin equipo (limpia la referencia EquipoID).
+    // Se hace sobre el buffer del propio registro para no depender del DDO
+    // padre (limpiar el DDO de equipo limpiaria tambien este DDO).
+    Procedure Despedir
+        Boolean bHas
+        
+        Get HasRecord to bHas
+        If (not bHas) Procedure_Return
+
+        Send Refind_Records
+        Begin_Transaction
+            Reread entrenador
+            Move 0 to entrenador.EquipoID
+            SaveRecord entrenador
+            Unlock
+        End_Transaction
+        Send Refind_Records
     End_Procedure
 
 End_Class

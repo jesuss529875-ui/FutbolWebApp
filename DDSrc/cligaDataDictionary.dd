@@ -11,20 +11,52 @@ Class cligaDataDictionary is a DataDictionary
 
         Set Add_Client_File to equipo.File_Number
 
+        // --- Clave primaria: protegida ---
+        Set Key_Field_State Field liga.ID to True
+        Set Field_Option Field liga.ID DD_DISPLAYONLY to True
+
+        // --- Requeridos ---
+        // VERIFICAR contra MySQL (SHOW COLUMNS FROM liga): el repo no contiene el DDL.
+        // Evidencia en liga.int: indice uqLigaNombrePais (Nombre, Pais).
+        Set Field_Option Field liga.Nombre DD_REQUIRED to True
+        Set Field_Option Field liga.Pais DD_REQUIRED to True
+
+        // liga.Equipos es un contador mantenido por cequipoDataDictionary
+        // (Update/Backout): el usuario no debe editarlo.
+        Set Field_Option Field liga.Equipos DD_DISPLAYONLY to True
+
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
-        // Clave primaria
-        Set Key_Field_State Field liga.ID to True
-
-        // Campos obligatorios 
-        Set Field_Option Field liga.Nombre DD_REQUIRED to True
-        Set Field_Option Field liga.Pais DD_REQUIRED to True
-        Set Field_Option Field liga.Equipos DD_REQUIRED to True
-        Set Field_Option Field liga.EquiposMax DD_REQUIRED to True
-
     End_Procedure
+
+    Function Validate_Save Returns Integer
+        Integer iRetval iEquipos iMax
+        Boolean bHas bNomChg
+
+        Forward Get Validate_Save to iRetval
+        If (iRetval <> 0) Function_Return iRetval
+
+        // El nombre no se puede modificar en una liga ya existente
+        Get HasRecord to bHas
+        If (bHas) Begin
+            Get Field_Changed_State Field liga.Nombre to bNomChg
+            If (bNomChg) Begin
+                Error DFERR_OPERATOR "El nombre de la liga no se puede modificar."
+                Function_Return 1
+            End
+        End
+
+        // EquiposMax no puede quedar por debajo de los equipos ya existentes (0 = sin limite)
+        Get Field_Current_Value Field liga.Equipos to iEquipos
+        Get Field_Current_Value Field liga.EquiposMax to iMax
+        If (iMax > 0 and iEquipos > iMax) Begin
+            Error DFERR_OPERATOR ("EquiposMax (" + String(iMax) + ") no puede ser menor que los equipos actuales de la liga (" + String(iEquipos) + ").")
+            Function_Return 1
+        End
+        Function_Return 0
+    End_Function
 
 End_Class
