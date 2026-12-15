@@ -6,7 +6,7 @@ Open jugador
 Open liga
 
 Class cequipoDataDictionary is a DataDictionary
-
+    
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to equipo.File_Number
@@ -16,13 +16,70 @@ Class cequipoDataDictionary is a DataDictionary
         Set Add_Client_File to entrenador.File_Number
         Set Add_Client_File to jugador.File_Number
 
+        // --- Clave primaria: protegida ---
+        Set Key_Field_State Field equipo.ID to True
+        Set Field_Option Field equipo.ID DD_DISPLAYONLY to True
+
+        // --- Requeridos ---
+        // VERIFICAR contra MySQL (SHOW COLUMNS FROM equipo): el repo no contiene el DDL.
+        // Evidencia en equipo.int: Nombre y LigaID forman el indice uqEquipoNombreLiga.
+        Set Field_Option Field equipo.Nombre DD_REQUIRED to True
+        Set Field_Option Field equipo.LigaID DD_REQUIRED to True
+
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
-        Set Key_Field_State Field equipo.ID to True
-        Set Field_Option Field equipo.Nombre DD_REQUIRED to True
     End_Procedure
+
+    // ------------------------------------------------------------------
+    // Contador liga.Equipos: se suma al guardar un equipo y se resta al
+    // borrarlo o al cambiarlo de liga (el DD llama a Backout con la liga
+    // original y a Update con la liga nueva).
+    // ------------------------------------------------------------------
+    Procedure Backout
+        Forward Send Backout
+        If (liga.Equipos > 0) Subtract 1 from liga.Equipos
+    End_Procedure
+
+    Procedure Update
+        Forward Send Update
+        Add 1 to liga.Equipos
+        // Segunda barrera: nunca superar EquiposMax (0 = sin limite definido)
+        If (liga.EquiposMax > 0 and liga.Equipos > liga.EquiposMax) Begin
+            Error DFERR_OPERATOR ("La liga ya tiene el maximo de equipos permitido (" + String(liga.EquiposMax) + ").")
+        End
+    End_Procedure
+
+    Function Validate_Save Returns Integer
+        Integer iRetval iMax
+        Boolean bHas bNomChg bAnade
+
+        Forward Get Validate_Save to iRetval
+        If (iRetval <> 0) Function_Return iRetval
+
+        Get HasRecord to bHas
+
+        // El nombre no se puede modificar en un equipo ya existente
+        If (bHas) Begin
+            Get Field_Changed_State Field equipo.Nombre to bNomChg
+            If (bNomChg) Begin
+                Error DFERR_OPERATOR "El nombre del equipo no se puede modificar."
+                Function_Return 1
+            End
+        End
+
+        // Control de EquiposMax: cuenta si el equipo es nuevo o cambia de liga
+        If (liga.ID <> 0) Begin
+            Move ((not bHas) or (equipo.LigaID <> liga.ID)) to bAnade
+            Move liga.EquiposMax to iMax
+            If (bAnade and iMax > 0 and liga.Equipos >= iMax) Begin
+                Error DFERR_OPERATOR ("La liga " + Trim(liga.Nombre) + " ya tiene el maximo de equipos permitido (" + String(iMax) + ").")
+                Function_Return 1
+            End
+        End
+        Function_Return 0
+    End_Function
 
 End_Class

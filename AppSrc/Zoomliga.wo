@@ -13,7 +13,6 @@ Use cWebColumn.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
-Use Equipo.wo
 
 Object oZoomliga is a cWebView
     Set piColumnCount to 12
@@ -27,12 +26,14 @@ Object oZoomliga is a cWebView
     Object oliga_DD is a cligaDataDictionary
     End_Object 
 
+    // Equipos de la liga mostrados en esta vista (hijos de oliga_DD)
     Object oequipo_DD is a cequipoDataDictionary
-        Set DDO_Server to oliga_DD
+        Set DDO_Server To oliga_DD
+        Set Constrain_file To liga.File_Number
     End_Object 
 
-    Set Main_DD to oliga_DD
-    Set Server  to oliga_DD
+    Set Main_DD To oliga_DD
+    Set Server  To oliga_DD
 
 
     Object oWebMainPanel is a cWebPanel
@@ -69,6 +70,7 @@ Object oZoomliga is a cWebView
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Equipos"
+            Set pbReadOnly to True
         End_Object 
 
         Object oligaEquiposMax is a cWebForm
@@ -79,10 +81,11 @@ Object oZoomliga is a cWebView
             Set psLabel to "EquiposMax"
         End_Object 
 
-        Object oVerEquiposBtn is a cWebButton
+        // From parent: abre el Select de equipos restringido a esta liga
+        Object oEquiposBtn is a cWebButton
+            Set psCaption to "Ver equipos"
             Set piColumnSpan to 4
             Set piColumnIndex to 0
-            Set psCaption to "Ver equipos"
 
             WebRegisterPath ntNavigateForward oEquipo
 
@@ -91,23 +94,24 @@ Object oZoomliga is a cWebView
             End_Procedure
         End_Object 
 
-        Object oEquiposGrid is a cWebList
+        // Equipos de la liga, visibles directamente en el Zoom
+        Object oEquiposList is a cWebList
             Set Server to oequipo_DD
             Set piColumnSpan to 12
             Set piColumnIndex to 0
             Set piHeight to 220
-            Set psCaption to "Equipos de la liga"
+            Set pbShowHeader to True
 
-            Object oColEquipoID is a cWebColumn
+            Object oequipoLstID is a cWebColumn
                 Entry_Item equipo.ID
                 Set psCaption to "ID"
-                Set piWidth to 70
+                Set piWidth to 20
             End_Object 
 
-            Object oColEquipoNombre is a cWebColumn
+            Object oequipoLstNombre is a cWebColumn
                 Entry_Item equipo.Nombre
-                Set psCaption to "Nombre"
-                Set piWidth to 240
+                Set psCaption to "Equipo"
+                Set piWidth to 80
             End_Object 
         End_Object 
     End_Object 
@@ -165,6 +169,11 @@ Object oZoomliga is a cWebView
         Get GetNavigateData to NavigateData
         Get HasRecord of hoDD to bHasRecord
 
+        // Nombre/Apellido protegidos: solo editables al crear un registro nuevo
+        WebSet pbReadOnly of oligaNombre to bHasRecord
+        WebSet pbRender of oEquiposBtn to bHasRecord
+        WebSet pbRender of oEquiposList to bHasRecord
+
         // let's hide all buttons and then Show the ones we want
         WebSet pbRender of oEditBtn to False
         WebSet pbRender of oSaveBtn to False
@@ -213,4 +222,4 @@ Object oZoomliga is a cWebView
 
     End_Procedure
 
-End_Object
+End_Object 

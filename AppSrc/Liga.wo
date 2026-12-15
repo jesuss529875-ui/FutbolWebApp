@@ -10,8 +10,6 @@ Use cWebColumnButton.pkg
 Use cWebColumn.pkg
 
 Use cligaDataDictionary.dd
-Use Zoomliga.wo
-Use Equipo.wo
 
 Object oLiga is a cWebView
     Set psCaption to "Liga"
@@ -24,8 +22,8 @@ Object oLiga is a cWebView
     Object oliga_DD is a cligaDataDictionary
     End_Object 
 
-    Set Main_DD to oliga_DD
-    Set Server  to oliga_DD
+    Set Main_DD To oliga_DD
+    Set Server  To oliga_DD
 
 
     Object oList is a cWebList
@@ -87,8 +85,7 @@ Object oLiga is a cWebView
 
         End_Object 
 
-        // Revisa que el objeto principal de Equipo.wo se llame oEquipo
-        WebRegisterPath ntNavigateForward oEquipo
+        WebRegisterPath ntNavigateForward oZoomliga
 
         Procedure OnRowClick String sRowId
             tWebNavigateData NavigateData
@@ -96,7 +93,7 @@ Object oLiga is a cWebView
 
             Case Begin
                 Case (NavigateData.eNavigateType = nfFromParent)
-                    Send NavigateForward of oEquipo Self
+                    Send NavigateForward of oZoomliga Self
                     Case Break
 
                 Case (NavigateData.eNavigateType = nfFromChild)
@@ -108,7 +105,7 @@ Object oLiga is a cWebView
                     Case Break
 
                 Case Else // must be nfUndefined
-                    Send NavigateForward of oEquipo Self
+                    Send NavigateForward of oZoomliga Self
 
             Case End
         End_Procedure
@@ -174,4 +171,4 @@ Object oLiga is a cWebView
     End_Procedure
 
 
-End_Object
+End_Object 

@@ -1,0 +1,57 @@
+﻿// cNacionalidadCombo.pkg
+// Combo de nacionalidades: ofrece solo las nacionalidades que existen ahora
+// mismo en los registros de jugador y entrenador (valores distintos, sin vacios).
+//
+// Se usan alias de fichero para no pisar los buffers de jugador/entrenador
+// que estan en uso por los DataDictionaries de la vista.
+
+Use cWebCombo.pkg
+
+Open jugador As JugadorNac
+Open entrenador As EntrenadorNac
+
+Class cNacionalidadCombo is a cWebCombo
+
+    Procedure OnFill
+        String[] asNac
+        String sNac
+        Integer iIdx i iMax
+
+        // Nacionalidades de los jugadores
+        Clear JugadorNac
+        Repeat
+            Find gt JugadorNac by Index.1
+            [Found] Begin
+                Move (Trim(JugadorNac.Nacionalidad)) to sNac
+                If (sNac <> "") Begin
+                    Move (SearchArray(sNac, asNac)) to iIdx
+                    If (iIdx = -1) Move sNac to asNac[SizeOfArray(asNac)]
+                End
+            End
+        Until [not Found]
+
+        // Nacionalidades de los entrenadores
+        Clear EntrenadorNac
+        Repeat
+            Find gt EntrenadorNac by Index.1
+            [Found] Begin
+                Move (Trim(EntrenadorNac.Nacionalidad)) to sNac
+                If (sNac <> "") Begin
+                    Move (SearchArray(sNac, asNac)) to iIdx
+                    If (iIdx = -1) Move sNac to asNac[SizeOfArray(asNac)]
+                End
+            End
+        Until [not Found]
+
+        Move (SortArray(asNac)) to asNac
+
+        // Opcion vacia (registro sin nacionalidad)
+        Send AddComboItem "" ""
+
+        Move (SizeOfArray(asNac) - 1) to iMax
+        For i from 0 to iMax
+            Send AddComboItem asNac[i] asNac[i]
+        Loop
+    End_Procedure
+
+End_Class

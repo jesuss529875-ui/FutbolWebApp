@@ -1,12 +1,11 @@
-﻿// cjugadorDataDictionary.dd
-Use DataDict.pkg
+﻿Use DataDict.pkg
 
 Open jugador
-Open equipo
 Open jugadorposicion
+Open equipo
 
 Class cjugadorDataDictionary is a DataDictionary
-
+    
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to jugador.File_Number
@@ -15,18 +14,40 @@ Class cjugadorDataDictionary is a DataDictionary
 
         Set Add_Client_File to jugadorposicion.File_Number
 
+        // --- Clave primaria: protegida ---
+        Set Key_Field_State Field jugador.ID to True
+        Set Field_Option Field jugador.ID DD_DISPLAYONLY to True
+
+        // --- Requeridos ---
+        // VERIFICAR contra MySQL (SHOW COLUMNS FROM jugador): el repo no contiene el DDL.
+        // Evidencia en jugador.int: Apellido participa en el indice uqJugadorApellidoID.
+        Set Field_Option Field jugador.Apellido DD_REQUIRED to True
+
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
-        // Clave primaria
-        Set Key_Field_State Field jugador.ID to True
-
-        // Campos requeridos (NOT NULL)
-        Set Field_Option Field jugador.Nombre DD_REQUIRED to True
-        Set Field_Option Field jugador.Apellido DD_REQUIRED to True
-
     End_Procedure
+
+    // Nombre y Apellido no se pueden modificar en un registro ya existente
+    Function Validate_Save Returns Integer
+        Integer iRetval
+        Boolean bHas bNomChg bApeChg
+
+        Forward Get Validate_Save to iRetval
+        If (iRetval <> 0) Function_Return iRetval
+
+        Get HasRecord to bHas
+        If (bHas) Begin
+            Get Field_Changed_State Field jugador.Nombre to bNomChg
+            Get Field_Changed_State Field jugador.Apellido to bApeChg
+            If (bNomChg or bApeChg) Begin
+                Error DFERR_OPERATOR "El nombre y el apellido del jugador no se pueden modificar."
+                Function_Return 1
+            End
+        End
+        Function_Return 0
+    End_Function
 
 End_Class
