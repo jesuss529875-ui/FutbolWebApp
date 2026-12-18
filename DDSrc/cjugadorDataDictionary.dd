@@ -10,6 +10,11 @@ Class cjugadorDataDictionary is a DataDictionary
         Forward Send Construct_Object
         Set Main_File to jugador.File_Number
 
+        // Filtros del Select (0 / vacio = sin filtro). Los fija la vista Select.
+        Property String  psFiltroNac ""
+        Property Integer piFiltroEquipo 0
+        Property Integer piFiltroLiga 0
+
         Set Add_Server_File to equipo.File_Number
 
         Set Add_Client_File to jugadorposicion.File_Number
@@ -28,6 +33,21 @@ Class cjugadorDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+    End_Procedure
+
+    Procedure OnConstrain
+        String sNac
+        Integer iEquipo iLiga
+
+        Get psFiltroNac to sNac
+        Get piFiltroEquipo to iEquipo
+        Get piFiltroLiga to iLiga
+
+        If (sNac <> "") Constrain jugador.Nacionalidad eq sNac
+        If (iEquipo <> 0) Constrain jugador.EquipoID eq iEquipo
+        If (iLiga <> 0) Constrain equipo.LigaID eq iLiga
+
+        Forward Send OnConstrain
     End_Procedure
 
     // Nombre y Apellido no se pueden modificar en un registro ya existente

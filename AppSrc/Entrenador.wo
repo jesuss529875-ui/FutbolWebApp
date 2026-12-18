@@ -4,6 +4,9 @@
 
 Use cWebView.pkg
 Use cWebList.pkg
+Use cWebPanel.pkg
+Use cNacionalidadCombo.pkg
+Use cFiltroCombos.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebColumnButton.pkg
@@ -35,6 +38,64 @@ Object oEntrenador is a cWebView
     Set Main_DD To oentrenador_DD
     Set Server  To oentrenador_DD
 
+
+    Object oFiltrosPanel is a cWebPanel
+        Set piColumnCount to 12
+        WebSetResponsive piColumnCount rmMobile to 4
+
+        Object oFiltroNac is a cNacionalidadCombo
+            Set piColumnSpan to 4
+            Set piColumnIndex to 0
+            Set peLabelPosition to lpTop
+            Set psLabel to "Nacionalidad"
+            Set psTextoVacio to "(todas)"
+            Set pbServerOnChange to True
+
+            Procedure OnChange String sNewValue String sOldValue
+                Send AplicarFiltros
+            End_Procedure
+        End_Object 
+
+        Object oFiltroLiga is a cLigaFiltroCombo
+            Set piColumnSpan to 4
+            Set piColumnIndex to 0
+            Set peLabelPosition to lpTop
+            Set psLabel to "Liga"
+            Set pbServerOnChange to True
+
+            Procedure OnChange String sNewValue String sOldValue
+                Send AplicarFiltros
+            End_Procedure
+        End_Object 
+
+        Object oFiltroEquipo is a cEquipoFiltroCombo
+            Set piColumnSpan to 4
+            Set piColumnIndex to 0
+            Set peLabelPosition to lpTop
+            Set psLabel to "Equipo"
+            Set pbServerOnChange to True
+
+            Procedure OnChange String sNewValue String sOldValue
+                Send AplicarFiltros
+            End_Procedure
+        End_Object 
+    End_Object 
+
+    // Aplica los filtros elegidos como constraints del DD y recarga la lista
+    Procedure AplicarFiltros
+        String sNac sLiga sEquipo
+
+        WebGet psValue of oFiltroNac to sNac
+        WebGet psValue of oFiltroLiga to sLiga
+        WebGet psValue of oFiltroEquipo to sEquipo
+
+        Set psFiltroNac of oentrenador_DD to sNac
+        Set piFiltroLiga of oentrenador_DD to (Integer(sLiga))
+        Set piFiltroEquipo of oentrenador_DD to (Integer(sEquipo))
+
+        Send Rebuild_Constraints of oentrenador_DD
+        Send Search of oList
+    End_Procedure
 
     Object oList is a cWebList
         Set piColumnSpan to 0
@@ -156,6 +217,9 @@ Object oEntrenador is a cWebView
     End_Object 
 
     Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+        // Refrescar las nacionalidades disponibles en el filtro
+        Send Refill of oFiltroNac
+
         WebSet pbRender of oNewButton to True
         WebSet pbRender of oDetailButton to True
 

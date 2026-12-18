@@ -1,0 +1,63 @@
+﻿// cFiltroCombos.pkg
+// Combos para filtrar los Select de jugador y entrenador por liga y por equipo.
+// El valor (psValue) es el ID como texto; la opcion vacia significa "todas".
+// Se recorren las tablas reales y se restaura el registro de cada buffer al terminar.
+
+Use cWebCombo.pkg
+
+Open liga
+Open equipo
+
+Class cLigaFiltroCombo is a cWebCombo
+
+    Procedure OnFill
+        Rowid riLiga
+        Boolean bRestaurado
+
+        Move (GetRowId(liga.File_Number)) to riLiga
+
+        Send AddComboItem "" "(todas)"
+        Clear liga
+        Repeat
+            Find gt liga by Index.1
+            If (Found) Begin
+                Send AddComboItem (String(liga.ID)) (Trim(liga.Nombre))
+            End
+        Until (not(Found))
+
+        If (IsNullRowId(riLiga)) Begin
+            Clear liga
+        End
+        Else Begin
+            Move (FindByRowId(liga.File_Number, riLiga)) to bRestaurado
+        End
+    End_Procedure
+
+End_Class
+
+Class cEquipoFiltroCombo is a cWebCombo
+
+    Procedure OnFill
+        Rowid riEquipo
+        Boolean bRestaurado
+
+        Move (GetRowId(equipo.File_Number)) to riEquipo
+
+        Send AddComboItem "" "(todos)"
+        Clear equipo
+        Repeat
+            Find gt equipo by Index.1
+            If (Found) Begin
+                Send AddComboItem (String(equipo.ID)) (Trim(equipo.Nombre))
+            End
+        Until (not(Found))
+
+        If (IsNullRowId(riEquipo)) Begin
+            Clear equipo
+        End
+        Else Begin
+            Move (FindByRowId(equipo.File_Number, riEquipo)) to bRestaurado
+        End
+    End_Procedure
+
+End_Class

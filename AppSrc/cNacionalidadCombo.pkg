@@ -2,51 +2,78 @@
 // Combo de nacionalidades: ofrece solo las nacionalidades que existen ahora
 // mismo en los registros de jugador y entrenador (valores distintos, sin vacios).
 //
-// Se usan alias de fichero para no pisar los buffers de jugador/entrenador
-// que estan en uso por los DataDictionaries de la vista.
+// Se recorren las tablas reales y al terminar se restaura el registro que
+// habia en cada buffer, para no interferir con los DataDictionaries de la vista.
 
 Use cWebCombo.pkg
 
-Open jugador As JugadorNac
-Open entrenador As EntrenadorNac
+Open jugador
+Open entrenador
 
 Class cNacionalidadCombo is a cWebCombo
 
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        // Texto de la opcion vacia (en filtros: "(todas)")
+        Property String psTextoVacio ""
+    End_Procedure
+
     Procedure OnFill
         String[] asNac
-        String sNac
+        String sNac sVacio
         Integer iIdx i iMax
+        Rowid riJug riEnt
+        Boolean bRestaurado
+
+        // Recordar los registros actuales de los buffers
+        Move (GetRowId(jugador.File_Number)) to riJug
+        Move (GetRowId(entrenador.File_Number)) to riEnt
 
         // Nacionalidades de los jugadores
-        Clear JugadorNac
+        Clear jugador
         Repeat
-            Find gt JugadorNac by Index.1
-            [Found] Begin
-                Move (Trim(JugadorNac.Nacionalidad)) to sNac
+            Find gt jugador by Index.1
+            If (Found) Begin
+                Move (Trim(jugador.Nacionalidad)) to sNac
                 If (sNac <> "") Begin
                     Move (SearchArray(sNac, asNac)) to iIdx
                     If (iIdx = -1) Move sNac to asNac[SizeOfArray(asNac)]
                 End
             End
-        Until [not Found]
+        Until (not(Found))
 
         // Nacionalidades de los entrenadores
-        Clear EntrenadorNac
+        Clear entrenador
         Repeat
-            Find gt EntrenadorNac by Index.1
-            [Found] Begin
-                Move (Trim(EntrenadorNac.Nacionalidad)) to sNac
+            Find gt entrenador by Index.1
+            If (Found) Begin
+                Move (Trim(entrenador.Nacionalidad)) to sNac
                 If (sNac <> "") Begin
                     Move (SearchArray(sNac, asNac)) to iIdx
                     If (iIdx = -1) Move sNac to asNac[SizeOfArray(asNac)]
                 End
             End
-        Until [not Found]
+        Until (not(Found))
+
+        // Restaurar los buffers
+        If (IsNullRowId(riJug)) Begin
+            Clear jugador
+        End
+        Else Begin
+            Move (FindByRowId(jugador.File_Number, riJug)) to bRestaurado
+        End
+        If (IsNullRowId(riEnt)) Begin
+            Clear entrenador
+        End
+        Else Begin
+            Move (FindByRowId(entrenador.File_Number, riEnt)) to bRestaurado
+        End
 
         Move (SortArray(asNac)) to asNac
 
         // Opcion vacia (registro sin nacionalidad)
-        Send AddComboItem "" ""
+        Get psTextoVacio to sVacio
+        Send AddComboItem "" sVacio
 
         Move (SizeOfArray(asNac) - 1) to iMax
         For i from 0 to iMax

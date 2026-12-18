@@ -39,21 +39,29 @@ Class cequipoDataDictionary is a DataDictionary
     // original y a Update con la liga nueva).
     // ------------------------------------------------------------------
     Procedure Backout
+        Integer iEquiposLiga
+
         Forward Send Backout
-        If (liga.Equipos > 0) Subtract 1 from liga.Equipos
+        Move liga.Equipos to iEquiposLiga
+        If (iEquiposLiga > 0) Subtract 1 from liga.Equipos
     End_Procedure
 
     Procedure Update
+        Integer iMaxLiga iEquiposLiga
+
         Forward Send Update
         Add 1 to liga.Equipos
         // Segunda barrera: nunca superar EquiposMax (0 = sin limite definido)
-        If (liga.EquiposMax > 0 and liga.Equipos > liga.EquiposMax) Begin
-            Error DFERR_OPERATOR ("La liga ya tiene el maximo de equipos permitido (" + String(liga.EquiposMax) + ").")
+        Move liga.EquiposMax to iMaxLiga
+        Move liga.Equipos to iEquiposLiga
+        If (iMaxLiga > 0 and iEquiposLiga > iMaxLiga) Begin
+            Error DFERR_OPERATOR ("La liga ya tiene el maximo de equipos permitido (" + String(iMaxLiga) + ").")
         End
     End_Procedure
 
     Function Validate_Save Returns Integer
-        Integer iRetval iMax
+        Integer iRetval iMax iLigaDestino iLigaActual iEquiposLiga
+        String sLiga
         Boolean bHas bNomChg bAnade
 
         Forward Get Validate_Save to iRetval
@@ -71,11 +79,16 @@ Class cequipoDataDictionary is a DataDictionary
         End
 
         // Control de EquiposMax: cuenta si el equipo es nuevo o cambia de liga
-        If (liga.ID <> 0) Begin
-            Move ((not bHas) or (equipo.LigaID <> liga.ID)) to bAnade
+        Move liga.ID to iLigaDestino
+        Move equipo.LigaID to iLigaActual
+        If (iLigaDestino <> 0) Begin
+            Move (not bHas) to bAnade
+            If (iLigaActual <> iLigaDestino) Move True to bAnade
             Move liga.EquiposMax to iMax
-            If (bAnade and iMax > 0 and liga.Equipos >= iMax) Begin
-                Error DFERR_OPERATOR ("La liga " + Trim(liga.Nombre) + " ya tiene el maximo de equipos permitido (" + String(iMax) + ").")
+            Move liga.Equipos to iEquiposLiga
+            Move (Trim(liga.Nombre)) to sLiga
+            If (bAnade and iMax > 0 and iEquiposLiga >= iMax) Begin
+                Error DFERR_OPERATOR ("La liga " + sLiga + " ya tiene el maximo de equipos permitido (" + String(iMax) + ").")
                 Function_Return 1
             End
         End
