@@ -1,0 +1,172 @@
+﻿// SubirFiles.wo
+// Subida de PDFs a las carpetas PDFs\blanco y PDFs\negro del proyecto.
+//   - Boton "Subir PDFs a 'blanco'" (y zona de arrastre = grupo blanco).
+//   - Grupo 'blanco' y grupo 'negro': se pueden arrastrar PDFs sobre ellos.
+// Solo se aceptan PDFs: filtro del navegador (psAccept), extension en el
+// servidor y comprobacion de la cabecera "%PDF" del fichero guardado.
+
+Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebHtmlBox.pkg
+Use cWebFileUploadButton.pkg
+
+Object oSubirFiles is a cWebView
+    Set psCaption to "Subir PDFs"
+    Set peWebViewStyle to wvsDrilldown
+    Set peViewType to vtUndefined
+    Set pbShowCaption to False
+    Set piColumnCount to 12
+    Set piMaxWidth to 1024
+
+    // ---------------------------------------------------------------
+    // Utilidades de servidor
+    // ---------------------------------------------------------------
+
+    // Ruta fisica de la carpeta: <raiz del proyecto>\PDFs\<sCarpeta>
+    Function RutaCarpeta String sCarpeta Returns String
+        Handle hoWorkspace
+        String sHome
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psHome of hoWorkspace to sHome
+        If (Right(sHome, 1) = "\") Move (Left(sHome, Length(sHome) - 1)) to sHome
+        Function_Return (sHome + "\PDFs\" + sCarpeta)
+    End_Function
+
+    // Deja solo el nombre del fichero (sin rutas ni caracteres peligrosos)
+    Function NombreSeguro String sNombre Returns String
+        Move (Replaces("\", sNombre, "_")) to sNombre
+        Move (Replaces("/", sNombre, "_")) to sNombre
+        Move (Replaces(":", sNombre, "_")) to sNombre
+        Move (Replaces("..", sNombre, "_")) to sNombre
+        Function_Return (Trim(sNombre))
+    End_Function
+
+    // True si el fichero guardado empieza por "%PDF"
+    Function EsPdfReal String sRuta Returns Boolean
+        Integer iCh
+        String sCabecera
+
+        Get Seq_New_Channel to iCh
+        If (iCh < 0) Function_Return False
+        Direct_Input channel iCh ("binary:" + sRuta)
+        Read_Block channel iCh sCabecera 4
+        Close_Input channel iCh
+        Send Seq_Release_Channel iCh
+        Function_Return (sCabecera = "%PDF")
+    End_Function
+
+    // Guarda los ficheros subidos en la carpeta indicada, validando que sean PDF
+    Procedure GuardarPDFs Handle hoFileUploadSet String sCarpeta
+        Integer iCount iFile iOk iRechazados
+        String sNombre sRuta
+        Boolean bGuardado bEsPdf
+
+        Move 0 to iOk
+        Move 0 to iRechazados
+        Get FileCount of hoFileUploadSet to iCount
+
+        For iFile from 0 to (iCount - 1)
+            Get FileName of hoFileUploadSet iFile to sNombre
+            Get NombreSeguro sNombre to sNombre
+
+            // 1) extension
+            If (Lowercase(Right(sNombre, 4)) <> ".pdf") Begin
+                Increment iRechazados
+            End
+            Else Begin
+                Get RutaCarpeta sCarpeta to sRuta
+                Move (sRuta + "\" + sNombre) to sRuta
+                Get SaveFile of hoFileUploadSet iFile sRuta to bGuardado
+
+                If (bGuardado) Begin
+                    // 2) contenido real
+                    Get EsPdfReal sRuta to bEsPdf
+                    If (bEsPdf) Begin
+                        Increment iOk
+                    End
+                    Else Begin
+                        EraseFile sRuta
+                        Increment iRechazados
+                    End
+                End
+                Else Begin
+                    Increment iRechazados
+                End
+            End
+        Loop
+
+        If (iRechazados > 0) Begin
+            Send Stop_Box (String(iRechazados) + " archivo(s) rechazado(s): solo se admiten PDF validos (o no se pudo guardar). Guardados: " + String(iOk) + ".") "Subir PDFs"
+        End
+        Else Begin
+            Send Info_Box (String(iOk) + " PDF(s) guardado(s) en la carpeta '" + sCarpeta + "'.") "Subir PDFs"
+        End
+    End_Procedure
+
+    // ---------------------------------------------------------------
+    // Interfaz
+    // ---------------------------------------------------------------
+
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 12
+        WebSetResponsive piColumnCount rmMobile to 4
+
+        // Boton: sube PDFs a la carpeta 'blanco'
+        // (tambien admite soltar ficheros sobre el grupo 'blanco')
+        Object oSubirBlancoBtn is a cWebFileUploadButton
+            Set psCaption to "Subir PDFs a 'blanco'"
+            Set piColumnSpan to 12
+            Set piColumnIndex to 0
+            Set pbMultiFile to True
+            Set psAccept to ".pdf,application/pdf"
+            Set psDropZoneObjName to "oSubirFiles.oWebMainPanel.oGrpBlanco"
+
+            Procedure OnUploadFiles Handle hoFileUploadSet
+                Send GuardarPDFs hoFileUploadSet "blanco"
+            End_Procedure
+        End_Object 
+
+        // WebGroup 1: arrastrar PDFs -> carpeta 'blanco'
+        Object oGrpBlanco is a cWebGroup
+            Set psCaption to "Carpeta: blanco"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+            Set piColumnCount to 12
+
+            Object oInfoBlanco is a cWebHtmlBox
+                Set piColumnSpan to 12
+                Set psHtml to "<div style='padding:30px;text-align:center'>Arrastra aqu&iacute; tus PDF<br>(se guardan en <b>PDFs\blanco</b>)</div>"
+            End_Object 
+        End_Object 
+
+        // WebGroup 2: arrastrar PDFs -> carpeta 'negro'
+        Object oGrpNegro is a cWebGroup
+            Set psCaption to "Carpeta: negro"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+            Set piColumnCount to 12
+
+            Object oInfoNegro is a cWebHtmlBox
+                Set piColumnSpan to 12
+                Set psHtml to "<div style='padding:30px;text-align:center'>Arrastra aqu&iacute; tus PDF<br>(se guardan en <b>PDFs\negro</b>)</div>"
+            End_Object 
+
+            // Cargador asociado a este grupo: su zona de arrastre es el propio grupo
+            Object oSubirNegroBtn is a cWebFileUploadButton
+                Set psCaption to "Elegir PDFs para 'negro'"
+                Set piColumnSpan to 12
+                Set piColumnIndex to 0
+                Set pbMultiFile to True
+                Set psAccept to ".pdf,application/pdf"
+                Set psDropZoneObjName to "oSubirFiles.oWebMainPanel.oGrpNegro"
+
+                Procedure OnUploadFiles Handle hoFileUploadSet
+                    Send GuardarPDFs hoFileUploadSet "negro"
+                End_Procedure
+            End_Object 
+        End_Object 
+    End_Object 
+
+End_Object 

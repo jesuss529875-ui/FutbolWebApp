@@ -1,0 +1,10 @@
+ERROR: 4298 Comando no encontrado FINDBYROWID ON LINE: 62 (37579) OF FILE: C:\Users\JEFEMAESTRO117\FutbolWebApp\AppSrc\cNacionalidadCombo.pkg
+ERROR: 4298 Comando no encontrado FINDBYROWID ON LINE: 68 (37583) OF FILE: C:\Users\JEFEMAESTRO117\FutbolWebApp\AppSrc\cNacionalidadCombo.pkg
+ERROR: 52 Formato de cálculo incorrecto | ON LINE: 73 (37702) OF FILE: C:\Users\JEFEMAESTRO117\FutbolWebApp\DDSrc\cequipoDataDictionary.dd
+ERROR: 4328 Simbolo no definido en argumento ~ ON LINE: 73 (37702) OF FILE: C:\Users\JEFEMAESTRO117\FutbolWebApp\DDSrc\cequipoDataDictionary.dd
+ERROR: 4328 Simbolo no definido en argumento SZ3 ON LINE: 73 (37702) OF FILE: C:\Users\JEFEMAESTRO117\FutbolWebApp\DDSrc\cequipoDataDictionary.dd
+ERROR: 52 Formato de cálculo incorrecto | ON LINE: 79 (37774) OF FILE: C:\Users\JEFEMAESTRO117\FutbolWebApp\DDSrc\centrenadorDataDictionary.dd
+ERROR: 4328 Simbolo no definido en argumento ~ ON LINE: 79 (37774) OF FILE: C:\Users\JEFEMAESTRO117\FutbolWebApp\DDSrc\centrenadorDataDictionary.dd
+ERROR: 4328 Simbolo no definido en argumento SZ1 ON LINE: 79 (37774) OF FILE: C:\Users\JEFEMAESTRO117\FutbolWebApp\DDSrc\centrenadorDataDictionary.dd
+ERROR: 4298 Comando no encontrado FINDBYROWID ON LINE: 31 (38962) OF FILE: C:\Users\JEFEMAESTRO117\FutbolWebApp\AppSrc\cFiltroCombos.pkg
+ERROR: 4298 Comando no encontrado FINDBYROWID ON LINE: 57 (38980) OF FILE: C:\Users\JEFEMAESTRO117\FutbolWebApp\AppSrc\cFiltroCombos.pkg
